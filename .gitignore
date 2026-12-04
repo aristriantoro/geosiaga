@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Environment
+.env
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Saved ML models (keep .gitkeep)
+models/*.joblib
+models/*.pkl
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
