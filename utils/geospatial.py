@@ -55,38 +55,38 @@ def find_local_geojson() -> Path | None:
 def _risk_color(count: int, max_count: int) -> str:
     """Return hex color tier based on event count relative to max."""
     if max_count <= 0:
-        return "#2563EB"
+        return "#10B981"
     ratio = count / max_count
     if ratio >= 0.70:
-        return "#DC2626"  # High
+        return "#E11D48"  # Ekstrem
     if ratio >= 0.40:
-        return "#F59E0B"  # Medium
-    return "#2563EB"      # Low-Moderate
+        return "#F59E0B"  # Tinggi
+    return "#10B981"      # Sedang
 
 
 def build_sumatra_folium_map(
     prov_stats: pd.DataFrame,
-    basemap: str = "OpenStreetMap",
+    basemap: str = "Esri Satellite",
 ) -> tuple[folium.Map, str]:
     """
-    Build a Folium map of Sumatra.
+    Build a Folium map of Sumatra with animated radar markers.
 
     Uses a valid GeoJSON choropleth if present in geo_data/, otherwise falls back
-    to administrative province centroids with an explicit disclaimer.
+    to administrative province centroids with animated pulsing radar pins and an explicit disclaimer.
     Returns (folium_map, mode_used).
     """
     basemap_configs = {
-        "OpenStreetMap": {"tiles": "OpenStreetMap", "attr": None},
         "Esri Satellite": {
             "tiles": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
             "attr": "Tiles &copy; Esri &mdash; GeoSiaga GIS",
         },
+        "OpenStreetMap": {"tiles": "OpenStreetMap", "attr": None},
         "Topografi (OpenTopoMap)": {
             "tiles": "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
             "attr": "&copy; OpenTopoMap",
         },
     }
-    bm = basemap_configs.get(basemap, basemap_configs["OpenStreetMap"])
+    bm = basemap_configs.get(basemap, basemap_configs["Esri Satellite"])
     map_kwargs: dict = {
         "location": [-0.5, 101.5],
         "zoom_start": 5.5,
@@ -98,11 +98,59 @@ def build_sumatra_folium_map(
 
     m = folium.Map(**map_kwargs)
 
+    # Inject pulsing radar CSS & dark-navy popup styles into Folium HTML head
+    radar_css = """
+    <style>
+        .radar-pin-wrap {
+            position: relative;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .radar-pin-pulse {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            border-radius: 9999px;
+            opacity: 0.65;
+            animation: radarPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        .radar-pin-core {
+            position: relative;
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            border: 2.5px solid #FFFFFF;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.75);
+            z-index: 2;
+        }
+        @keyframes radarPing {
+            0% { transform: scale(0.7); opacity: 0.85; }
+            80%, 100% { transform: scale(2.3); opacity: 0; }
+        }
+        .leaflet-popup-content-wrapper {
+            background: #0B1A33 !important;
+            color: #F8FAFC !important;
+            border-radius: 14px !important;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 14px 30px rgba(0,0,0,0.45) !important;
+        }
+        .leaflet-popup-tip {
+            background: #0B1A33 !important;
+        }
+        .leaflet-popup-close-button {
+            color: #94A3B8 !important;
+        }
+    </style>
+    """
+    m.get_root().header.add_child(folium.Element(radar_css))
+
     geojson_path = find_local_geojson()
     if geojson_path is not None:
         try:
             geo_data = json.loads(geojson_path.read_text(encoding="utf-8"))
-            # Detect province property key
             sample_props = geo_data["features"][0]["properties"]
             prop_key = next(
                 (k for k in ("Provinsi", "PROVINSI", "Propinsi", "name", "NAME_1") if k in sample_props),
@@ -124,7 +172,7 @@ def build_sumatra_folium_map(
         except Exception:
             pass
 
-    # Fallback: Administrative province centroids (clearly labeled)
+    # Fallback: Administrative province centroids with animated pulsing radar pins
     max_count = int(prov_stats["Jumlah Kejadian"].max()) if not prov_stats.empty else 1
 
     for _, row in prov_stats.iterrows():
@@ -135,44 +183,60 @@ def build_sumatra_folium_map(
 
         count = int(row["Jumlah Kejadian"])
         color = _risk_color(count, max_count)
-        radius = 10 + (count / max(max_count, 1)) * 22
 
         popup_html = f"""
-        <div style="font-family:Inter,sans-serif;min-width:210px;">
-            <h4 style="margin:0 0 6px 0;color:#0B1F3A;">{prov}</h4>
-            <p style="margin:2px 0;font-size:12px;"><b>Total Kejadian:</b> {format_int(count)}</p>
-            <p style="margin:2px 0;font-size:12px;"><b>Bencana Dominan:</b> {row['Dominan']}</p>
-            <p style="margin:2px 0;font-size:12px;"><b>Meninggal:</b> {format_int(row['Meninggal'])} jiwa</p>
-            <p style="margin:2px 0;font-size:12px;"><b>Hilang:</b> {format_int(row['Hilang'])} jiwa</p>
-            <p style="margin:2px 0;font-size:12px;"><b>Mengungsi/Terdampak:</b> {format_int(row['Menderita/Mengungsi'])} jiwa</p>
-            <hr style="margin:6px 0;border:none;border-top:1px solid #E2E8F0;">
-            <span style="font-size:10px;color:#64748B;">
-                Titik merupakan centroid administratif provinsi, bukan lokasi kejadian aktual.
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:215px;">
+            <div style="font-weight:800;font-size:14px;color:#FCD34D;margin-bottom:6px;">{prov}</div>
+            <div style="font-size:12px;margin:2px 0;"><b>Total Kejadian:</b> {format_int(count)}</div>
+            <div style="font-size:12px;margin:2px 0;"><b>Bencana Dominan:</b> {row['Dominan']}</div>
+            <div style="font-size:12px;margin:2px 0;"><b>Meninggal:</b> {format_int(row['Meninggal'])} jiwa</div>
+            <div style="font-size:12px;margin:2px 0;"><b>Hilang:</b> {format_int(row['Hilang'])} jiwa</div>
+            <div style="font-size:12px;margin:2px 0;"><b>Terdampak:</b> {format_int(row['Menderita/Mengungsi'])} jiwa</div>
+            <hr style="margin:6px 0;border:none;border-top:1px solid rgba(255,255,255,0.18);">
+            <span style="font-size:10px;color:#94A3B8;">
+                Centroid administratif provinsi (bukan koordinat titik kejadian).
             </span>
         </div>
         """
 
-        folium.CircleMarker(
+        # Translucent coverage halo
+        folium.Circle(
             location=coords,
-            radius=radius,
+            radius=max(26000, count * 52),
             color=color,
-            weight=2,
+            weight=1.5,
             fill=True,
             fill_color=color,
-            fill_opacity=0.65,
-            tooltip=f"{prov}: {format_int(count)} kejadian",
-            popup=folium.Popup(popup_html, max_width=280),
+            fill_opacity=0.22,
         ).add_to(m)
 
-    # Add HTML Legend
+        # Animated pulsing radar pin
+        radar_icon = folium.DivIcon(
+            icon_size=(32, 32),
+            icon_anchor=(16, 16),
+            html=(
+                f'<div class="radar-pin-wrap">'
+                f'<div class="radar-pin-pulse" style="background:{color};"></div>'
+                f'<div class="radar-pin-core" style="background:{color};"></div>'
+                f'</div>'
+            ),
+        )
+        folium.Marker(
+            location=coords,
+            icon=radar_icon,
+            tooltip=f"{prov}: {format_int(count)} kejadian ({row['Dominan']})",
+            popup=folium.Popup(popup_html, max_width=290),
+        ).add_to(m)
+
+    # Dark Navy Legend
     legend_html = """
-    <div style="position:fixed;bottom:24px;left:24px;z-index:9999;background:white;
-                padding:10px 14px;border-radius:8px;border:1px solid #CBD5E1;
-                box-shadow:0 2px 8px rgba(0,0,0,0.12);font-family:Inter,sans-serif;font-size:12px;">
-        <div style="font-weight:700;color:#0B1F3A;margin-bottom:6px;">Intensitas Kejadian (Centroid Provinsi)</div>
-        <div><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#DC2626;margin-right:6px;"></span>Tinggi (&ge; 70% maks)</div>
-        <div><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#F59E0B;margin-right:6px;"></span>Sedang (40% – 69% maks)</div>
-        <div><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#2563EB;margin-right:6px;"></span>Rendah – Menengah (&lt; 40% maks)</div>
+    <div style="position:fixed;bottom:22px;left:22px;z-index:9999;background:rgba(11,26,51,0.92);
+                color:#FFFFFF;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);
+                box-shadow:0 6px 18px rgba(0,0,0,0.35);font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;">
+        <div style="font-weight:800;color:#FCD34D;margin-bottom:6px;">Intensitas Kejadian (Centroid Provinsi)</div>
+        <div style="margin:2px 0;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#E11D48;margin-right:6px;"></span>Ekstrem (&ge; 70% maks)</div>
+        <div style="margin:2px 0;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#F59E0B;margin-right:6px;"></span>Tinggi (40% – 69% maks)</div>
+        <div style="margin:2px 0;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#10B981;margin-right:6px;"></span>Sedang (&lt; 40% maks)</div>
     </div>
     """
     m.get_root().html.add_child(folium.Element(legend_html))

@@ -75,33 +75,27 @@ def render_sidebar_footer(total_rows: int | None = None, period_str: str = "") -
         )
 
 
+@st.cache_data(show_spinner=False)
+def _get_hero_bg_data_uri() -> str:
+    """Return data URI for local assets/hero_sumatra.jpg or fallback URL."""
+    hero_path = Path(config.HERO_IMAGE_PATH)
+    if hero_path.exists():
+        b64 = base64.b64encode(hero_path.read_bytes()).decode("utf-8")
+        return f"data:image/jpeg;base64,{b64}"
+    return config.HERO_BG_URL
+
+
 def render_academic_identity_html() -> str:
-    """Return reusable glassmorphic HTML card for UTI logo, course name, and group members."""
-    uti_b64 = _get_image_base64(Path(config.UTI_LOGO_PATH))
-    logo_html = (
-        f'<img src="data:image/png;base64,{uti_b64}" alt="Logo Universitas Teknokrat Indonesia" class="academic-logo" />'
-        if uti_b64
-        else ""
-    )
+    """Return reusable team strip HTML with member pills."""
     members_html = "".join(
-        f'<div class="academic-member">'
-        f'<span><span class="member-idx">{idx}.</span>{name}</span>'
-        f'<span class="member-npm">{npm}</span>'
-        f"</div>"
+        f'<span class="hero-member-pill">'
+        f'<span class="member-idx">{idx}.</span>'
+        f"<span>{name}</span>"
+        f'<span class="member-npm">({npm})</span>'
+        f"</span>"
         for idx, (name, npm) in enumerate(config.GROUP_MEMBERS, start=1)
     )
-    return (
-        f'<div class="hero-banner-right">'
-        f'<div class="academic-header-row">'
-        f"{logo_html}"
-        f"<div>"
-        f'<div class="academic-kicker">Tim Pengembang Akademik</div>'
-        f'<div class="academic-course">{config.COURSE_NAME}</div>'
-        f"</div>"
-        f"</div>"
-        f'<div class="academic-members">{members_html}</div>'
-        f"</div>"
-    )
+    return f'<div class="hero-team-strip">{members_html}</div>'
 
 
 def render_page_header(
@@ -111,47 +105,68 @@ def render_page_header(
     secondary_badge: str | None = None,
     mini_stats: list[tuple[str, str, str]] | None = None,
 ) -> None:
-    """Render the Disaster Intelligence Hero Banner with photo background and team card."""
-    badges_html = ""
-    if badge or secondary_badge:
-        parts = []
-        if badge:
-            parts.append(f'<span class="badge-amber">{badge}</span>')
-        if secondary_badge:
-            parts.append(f'<span class="badge-glass">{secondary_badge}</span>')
-        badges_html = f'<div class="hero-badges">{"".join(parts)}</div>'
+    """Render the centered BeachFinder-inspired Hero Banner with local Sumatra landscape photo."""
+    bg_uri = _get_hero_bg_data_uri()
+    uti_b64 = _get_image_base64(Path(config.UTI_LOGO_PATH))
+    uti_img = (
+        f'<img src="data:image/png;base64,{uti_b64}" alt="Logo Universitas Teknokrat Indonesia" class="academic-logo" />'
+        if uti_b64
+        else ""
+    )
 
-    mini_html = ""
+    left_pill = badge or "GeoSiaga Sumatra"
+    topbar_html = (
+        f'<div class="hero-topbar">'
+        f'<div class="hero-top-pill">{left_pill}</div>'
+        f'<div class="hero-uti-pill">{uti_img}<span>{config.COURSE_NAME}</span></div>'
+        f"</div>"
+    )
+
+    ctx_parts = ['<span class="badge-glass">GeoSiaga Indonesia &bull; 10 Provinsi Sumatra</span>']
+    if secondary_badge:
+        ctx_parts.append(f'<span class="badge-amber">{secondary_badge}</span>')
+    ctx_html = f'<div class="hero-context-row">{"".join(ctx_parts)}</div>'
+
+    # Highlight key words in title cleanly
+    styled_title = title
+    if "Intelligence" in styled_title:
+        styled_title = styled_title.replace(
+            "Intelligence", '<span class="hero-hl-cyan">Intelligence</span>'
+        )
+    if "Sumatra" in styled_title:
+        styled_title = styled_title.replace(
+            "Sumatra", '<span class="hero-hl-amber">Sumatra</span>'
+        )
+
+    cards_html = ""
     if mini_stats:
-        pills = "".join(
-            f'<div class="hero-mini-pill">'
-            f'<span class="mini-lbl">{lbl}</span>'
-            f'<span class="mini-val">{val}</span>'
-            f'<span style="font-size:0.68rem;color:#CBD5E1;">{sub}</span>'
+        cards = "".join(
+            f'<div class="hero-feature-card">'
+            f'<div class="hero-feature-title">{lbl}</div>'
+            f'<div class="hero-feature-val">{val}</div>'
+            f'<div class="hero-feature-sub">{sub}</div>'
             f"</div>"
             for lbl, val, sub in mini_stats
         )
-        mini_html = f'<div class="hero-mini-stats">{pills}</div>'
+        cards_html = f'<div class="hero-feature-grid">{cards}</div>'
 
-    identity_html = render_academic_identity_html()
-    st.markdown(
-        f"""
-        <div class="hero-banner" style="background-image: url('{config.HERO_BG_URL}');">
-            <div class="hero-banner-overlay">
-                <div class="hero-grid">
-                    <div class="hero-left">
-                        {badges_html}
-                        <h1>{title}</h1>
-                        <p class="hero-banner-sub">{subtitle}</p>
-                        {mini_html}
-                    </div>
-                    {identity_html}
-                </div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    team_html = render_academic_identity_html()
+
+    html_block = (
+        f'<div class="hero-banner" style="background-image: url(\'{bg_uri}\');">'
+        f'<div class="hero-banner-overlay">'
+        f"{topbar_html}"
+        f'<div class="hero-center">'
+        f"{ctx_html}"
+        f"<h1>{styled_title}</h1>"
+        f'<p class="hero-banner-sub">{subtitle}</p>'
+        f"{cards_html}"
+        f"{team_html}"
+        f"</div>"
+        f"</div>"
+        f"</div>"
     )
+    st.markdown(html_block, unsafe_allow_html=True)
 
 
 def render_kpi_card(

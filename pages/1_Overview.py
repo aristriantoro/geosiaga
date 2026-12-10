@@ -34,9 +34,10 @@ render_page_header(
     badge=f"Periode Dataset: {period_str}",
     secondary_badge=f"Total Data: {format_int(len(df))} Kejadian • {base_kpis['total_provinces']} Provinsi Sumatra",
     mini_stats=[
-        ("Target Klasifikasi", f"{base_kpis['total_types']} Kelas", "Bencana Alam"),
+        ("Total Kejadian", format_int(len(df)), "Data historis tercatat"),
+        ("Target Klasifikasi", f"{base_kpis['total_types']} Kelas", "Kategori bencana alam"),
         ("Cakupan Wilayah", f"{base_kpis['total_provinces']} Provinsi", "Pulau Sumatra"),
-        ("Jiwa Terdampak", format_int(base_kpis["total_displaced"]), "Data Historis"),
+        ("Jiwa Terdampak", format_int(base_kpis["total_displaced"]), "Menderita / mengungsi"),
     ],
 )
 

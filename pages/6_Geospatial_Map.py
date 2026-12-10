@@ -52,7 +52,7 @@ with st.expander("Filter Peta & Lapisan Geografis", expanded=True):
     with c4:
         sel_basemap = st.selectbox(
             "Lapisan Peta (Basemap)",
-            options=["OpenStreetMap", "Esri Satellite", "Topografi (OpenTopoMap)"],
+            options=["Esri Satellite", "OpenStreetMap", "Topografi (OpenTopoMap)"],
             index=0,
         )
 

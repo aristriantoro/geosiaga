@@ -13,6 +13,7 @@ ASSETS_DIR = BASE_DIR / "assets"
 STYLE_PATH = ASSETS_DIR / "style.css"
 LOGO_PATH = ASSETS_DIR / "logo.png"
 UTI_LOGO_PATH = ASSETS_DIR / "uti_logo.png"
+HERO_IMAGE_PATH = ASSETS_DIR / "hero_sumatra.jpg"
 
 MODELS_DIR = BASE_DIR / "models"
 GEO_DATA_DIR = BASE_DIR / "geo_data"
@@ -34,7 +35,7 @@ GROUP_MEMBERS = [
     ("Dhara Piolita", "2431109"),
 ]
 
-HERO_BG_URL = "https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=1920&q=90"
+HERO_BG_URL = "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=90"
 
 # Color Palette (Disaster Intelligence Reference Theme)
 COLORS = {
