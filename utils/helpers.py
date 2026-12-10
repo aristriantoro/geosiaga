@@ -16,11 +16,11 @@ def format_int(value: int | float) -> str:
 
 
 def inject_custom_css() -> None:
-    """Load and inject custom CSS from assets/style.css."""
+    """Load and inject custom CSS from assets/style.css using st.html."""
     css_path = Path(config.STYLE_PATH)
     if css_path.exists():
         css = css_path.read_text(encoding="utf-8")
-        st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+        st.html(f"<style>{css}</style>")
 
 
 def _get_image_base64(image_path: Path) -> str | None:
@@ -166,7 +166,7 @@ def render_page_header(
         f"</div>"
         f"</div>"
     )
-    st.markdown(html_block, unsafe_allow_html=True)
+    st.html(html_block)
 
 
 def render_kpi_card(
@@ -177,21 +177,20 @@ def render_kpi_card(
 ) -> None:
     """Render a styled KPI card inside the current column."""
     sub_html = f'<div class="kpi-sub">{sub}</div>' if sub else ""
-    st.markdown(
+    st.html(
         f"""
         <div class="kpi-card kpi-accent-{accent}">
             <div class="kpi-label">{label}</div>
             <div class="kpi-value">{value}</div>
             {sub_html}
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 
 def render_footer(period_str: str) -> None:
     """Render the GeoSiaga dark navy footer."""
-    st.markdown(
+    st.html(
         f"""
         <div class="geosiaga-footer">
             <div>
@@ -202,6 +201,5 @@ def render_footer(period_str: str) -> None:
                 {config.COURSE_NAME} &bull; {period_str}
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
