@@ -34,29 +34,34 @@ GROUP_MEMBERS = [
     ("Dhara Piolita", "2431109"),
 ]
 
-# Color Palette
+HERO_BG_URL = "https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=1920&q=90"
+
+# Color Palette (Disaster Intelligence Reference Theme)
 COLORS = {
-    "primary": "#0B1F3A",
+    "primary": "#0B1A33",
+    "dark_navy": "#060F1E",
+    "secondary_navy": "#102A56",
     "secondary": "#2563EB",
     "accent": "#F59E0B",
-    "background": "#F5F7FA",
+    "background": "#F1F5F9",
     "surface": "#FFFFFF",
-    "text_primary": "#172B4D",
+    "text_primary": "#0F172A",
     "text_secondary": "#64748B",
-    "danger": "#DC2626",
-    "success": "#16A34A",
+    "danger": "#E11D48",
+    "success": "#10B981",
+    "indigo": "#4F46E5",
     "border": "#E2E8F0",
 }
 
 CHART_PALETTE = [
     "#2563EB",
-    "#0B1F3A",
+    "#0F172A",
     "#F59E0B",
-    "#16A34A",
-    "#DC2626",
-    "#0891B2",
-    "#7C3AED",
-    "#DB2777",
+    "#10B981",
+    "#E11D48",
+    "#0284C7",
+    "#8B5CF6",
+    "#EC4899",
 ]
 
 # Dataset Schema & ML Configuration

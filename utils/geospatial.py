@@ -64,7 +64,10 @@ def _risk_color(count: int, max_count: int) -> str:
     return "#2563EB"      # Low-Moderate
 
 
-def build_sumatra_folium_map(prov_stats: pd.DataFrame) -> tuple[folium.Map, str]:
+def build_sumatra_folium_map(
+    prov_stats: pd.DataFrame,
+    basemap: str = "OpenStreetMap",
+) -> tuple[folium.Map, str]:
     """
     Build a Folium map of Sumatra.
 
@@ -72,12 +75,28 @@ def build_sumatra_folium_map(prov_stats: pd.DataFrame) -> tuple[folium.Map, str]
     to administrative province centroids with an explicit disclaimer.
     Returns (folium_map, mode_used).
     """
-    m = folium.Map(
-        location=[-0.5, 101.5],
-        zoom_start=5.5,
-        tiles="OpenStreetMap",
-        control_scale=True,
-    )
+    basemap_configs = {
+        "OpenStreetMap": {"tiles": "OpenStreetMap", "attr": None},
+        "Esri Satellite": {
+            "tiles": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            "attr": "Tiles &copy; Esri &mdash; GeoSiaga GIS",
+        },
+        "Topografi (OpenTopoMap)": {
+            "tiles": "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+            "attr": "&copy; OpenTopoMap",
+        },
+    }
+    bm = basemap_configs.get(basemap, basemap_configs["OpenStreetMap"])
+    map_kwargs: dict = {
+        "location": [-0.5, 101.5],
+        "zoom_start": 5.5,
+        "tiles": bm["tiles"],
+        "control_scale": True,
+    }
+    if bm["attr"]:
+        map_kwargs["attr"] = bm["attr"]
+
+    m = folium.Map(**map_kwargs)
 
     geojson_path = find_local_geojson()
     if geojson_path is not None:

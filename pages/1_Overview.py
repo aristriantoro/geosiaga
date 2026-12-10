@@ -1,4 +1,4 @@
-"""Page 1: Overview Dashboard (Apache ECharts Edition)."""
+"""Page 1: Overview Dashboard (Disaster Intelligence UI)."""
 
 import streamlit as st
 
@@ -22,15 +22,40 @@ from utils.visualization import (
 
 df = get_dataset()
 period_str = get_period_string(df)
+base_kpis = compute_kpis(df)
 
 render_page_header(
     title="GeoSiaga Disaster Intelligence Dashboard",
-    subtitle="Analisis dan visualisasi kejadian bencana alam di wilayah Sumatra menggunakan Apache ECharts.",
-    badge=f"Periode Dataset: {period_str} | Total Data: {format_int(len(df))} Kejadian",
+    subtitle=(
+        "Sistem kecerdasan buatan berbasis Decision Tree, Random Forest, dan Naive Bayes "
+        "untuk mengklasifikasikan 8 jenis bencana alam di Sumatra, dilengkapi visualisasi interaktif, "
+        "peta spasial, serta asisten chatbot AI pendukung mitigasi."
+    ),
+    badge=f"Periode Dataset: {period_str}",
+    secondary_badge=f"Total Data: {format_int(len(df))} Kejadian • {base_kpis['total_provinces']} Provinsi Sumatra",
+    mini_stats=[
+        ("Target Klasifikasi", f"{base_kpis['total_types']} Kelas", "Bencana Alam"),
+        ("Cakupan Wilayah", f"{base_kpis['total_provinces']} Provinsi", "Pulau Sumatra"),
+        ("Jiwa Terdampak", format_int(base_kpis["total_displaced"]), "Data Historis"),
+    ],
 )
 
+# Quick Action Navigation Row
+nav1, nav2, nav3, _ = st.columns([1.2, 1.2, 1.2, 1.4])
+with nav1:
+    if st.button("Data Visualization Studio", icon=":material/bar_chart:", use_container_width=True, type="primary"):
+        st.switch_page("pages/3_Data_Visualization.py")
+with nav2:
+    if st.button("Peta Persebaran Bencana", icon=":material/map:", use_container_width=True):
+        st.switch_page("pages/6_Geospatial_Map.py")
+with nav3:
+    if st.button("Simulasi Prediksi AI", icon=":material/online_prediction:", use_container_width=True):
+        st.switch_page("pages/5_Prediction.py")
+
+st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+
 # Global Filters
-with st.expander("Filter Global Dashboard", expanded=True):
+with st.expander("Filter Global Dashboard Sumatra", expanded=True):
     all_years = sorted(df["Tahun"].unique().tolist())
     all_provs = sorted(df["Provinsi"].unique().tolist())
     all_types = sorted(df[config.TARGET_COL].unique().tolist())
@@ -38,7 +63,7 @@ with st.expander("Filter Global Dashboard", expanded=True):
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         sel_years = st.multiselect(
-            "Tahun",
+            "Tahun Kejadian",
             options=all_years,
             default=[],
             key="ov_years",
@@ -46,7 +71,7 @@ with st.expander("Filter Global Dashboard", expanded=True):
         )
     with c2:
         sel_provs = st.multiselect(
-            "Provinsi",
+            "Provinsi di Sumatra",
             options=all_provs,
             default=[],
             key="ov_provs",
@@ -67,7 +92,7 @@ with st.expander("Filter Global Dashboard", expanded=True):
         )
     with c4:
         sel_types = st.multiselect(
-            "Jenis Bencana",
+            "Jenis Bencana Alam",
             options=all_types,
             default=[],
             key="ov_types",
@@ -99,7 +124,7 @@ if filtered_df.empty:
     )
     st.stop()
 
-# KPI Cards
+# 6 KPI Cards matching reference accents
 kpis = compute_kpis(filtered_df)
 k1, k2, k3, k4, k5, k6 = st.columns(6)
 with k1:
@@ -107,7 +132,7 @@ with k1:
 with k2:
     render_kpi_card("Jenis Bencana", format_int(kpis["total_types"]), "Kategori aktif", "blue")
 with k3:
-    render_kpi_card("Total Provinsi", format_int(kpis["total_provinces"]), "Wilayah Sumatra", "blue")
+    render_kpi_card("Total Provinsi", format_int(kpis["total_provinces"]), "Wilayah Sumatra", "indigo")
 with k4:
     render_kpi_card("Korban Meninggal", format_int(kpis["total_deaths"]), "Jiwa", "red")
 with k5:
@@ -117,8 +142,8 @@ with k6:
 
 st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
 
-# Row 1: Horizontal Bar & Donut Chart
-col_a, col_b = st.columns(2)
+# Row 1: 7/5 Asymmetric Grid (Horizontal Bar & Donut Chart)
+col_a, col_b = st.columns([7, 5])
 with col_a:
     chart_disaster_type_hbar(filtered_df, key="ov_hbar")
 with col_b:

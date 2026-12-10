@@ -133,11 +133,49 @@ with k4:
     )
 
 best_row = comp_df.sort_values(best_metric_col, ascending=False).iloc[0]
-st.success(
-    f"**Model Terbaik ({best_metric_col}):** **{best_row['Algoritma']}** dengan skor "
-    f"**{best_row[best_metric_col]:.2f}%** (Accuracy: {best_row['Accuracy']:.2f}%, "
-    f"F1-Weighted: {best_row['F1-Score (Weighted)']:.2f}%, F1-Macro: {best_row['F1-Score (Macro)']:.2f}%)."
-)
+best_algo = best_row["Algoritma"]
+
+# 3 Model Summary Cards matching reference UI
+m_cols = st.columns(len(comp_df))
+for col, (_, row) in zip(m_cols, comp_df.iterrows()):
+    algo = row["Algoritma"]
+    is_best = algo == best_algo
+    card_cls = "model-card best" if is_best else "model-card"
+    if is_best:
+        badge_html = '<span class="model-badge best">MODEL TERBAIK</span>'
+    elif algo == "Decision Tree":
+        badge_html = '<span class="model-badge tree">INTERPRETABLE</span>'
+    else:
+        badge_html = '<span class="model-badge nb">PROBABILISTIC</span>'
+
+    with col:
+        st.markdown(
+            f"""
+            <div class="{card_cls}">
+                <div class="model-card-header">
+                    <span class="model-card-title">{algo}</span>
+                    {badge_html}
+                </div>
+                <div style="display:flex;gap:1.5rem;align-items:baseline;">
+                    <div>
+                        <div style="font-size:0.72rem;color:#64748B;">Accuracy</div>
+                        <div class="model-metric-val">{row['Accuracy']:.2f}%</div>
+                    </div>
+                    <div>
+                        <div style="font-size:0.72rem;color:#64748B;">Macro F1</div>
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;color:#2563EB;">{row['F1-Score (Macro)']:.2f}%</div>
+                    </div>
+                    <div>
+                        <div style="font-size:0.72rem;color:#64748B;">Weighted F1</div>
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;color:#0F172A;">{row['F1-Score (Weighted)']:.2f}%</div>
+                    </div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
 
 # Model Comparison Table & Chart
 st.markdown("### Perbandingan Performa Model")

@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 
 from utils.chatbot import answer_question
 from utils.data_loader import get_dataset, get_period_string
-from utils.helpers import render_page_header
+from utils.helpers import format_int, render_page_header
 
 load_dotenv(override=True)
 df = get_dataset()
@@ -18,16 +18,33 @@ groq_configured = bool(os.getenv("GROQ_API_KEY", "").strip())
 gemini_configured = bool(os.getenv("GEMINI_API_KEY", "").strip())
 
 if groq_configured:
-    engine_badge = "Mode Aktif: Groq API + Konteks Dataset Aktual"
+    engine_badge = "Groq API + Konteks Dataset Aktual"
 elif gemini_configured:
-    engine_badge = "Mode Aktif: Gemini API + Konteks Dataset Aktual"
+    engine_badge = "Gemini API + Konteks Dataset Aktual"
 else:
-    engine_badge = "Mode Aktif: Dataset Rule-Based Engine (Lokal, Tanpa API Key)"
+    engine_badge = "Dataset Rule-Based Engine (Lokal)"
 
 render_page_header(
-    title="GeoSiaga AI Assistant",
+    title="GeoSiaga AI Mitigasi Assistant",
     subtitle="Asisten cerdas untuk menanyakan statistik, pola bencana Sumatra, dan hasil evaluasi model Machine Learning.",
-    badge=f"{engine_badge} | Periode Data: {period_str}",
+    badge=engine_badge,
+    secondary_badge=f"Periode Data: {period_str}",
+)
+
+st.markdown(
+    f"""
+    <div class="chatbot-topbar">
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div style="width:38px;height:38px;border-radius:10px;background:#F59E0B;color:#060F1E !important;display:flex;align-items:center;justify-content:center;font-weight:800;font-family:'JetBrains Mono',monospace;">AI</div>
+            <div>
+                <div style="font-weight:800;font-size:0.98rem;">GeoSiaga AI Assistant</div>
+                <div style="font-size:0.75rem;color:#CBD5E1 !important;">Tanyakan pola bencana Sumatra, perbandingan model AI, atau statistik dampak</div>
+            </div>
+        </div>
+        <span class="chatbot-status-pill">&bull; Terhubung ke {format_int(len(df))} Kejadian</span>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
 if "chat_history" not in st.session_state:
@@ -35,16 +52,16 @@ if "chat_history" not in st.session_state:
         {
             "role": "assistant",
             "content": (
-                "Halo! Saya **GeoSiaga AI Assistant**. Saya dapat membantu menjawab pertanyaan "
-                "mengenai data bencana alam di Sumatra (2020–2026), statistik korban, tren tahunan, "
-                "serta perbandingan algoritma Decision Tree, Random Forest, dan Naive Bayes."
+                "Halo! Saya **GeoSiaga AI**. Saya siap membantu menganalisis data bencana alam "
+                "di Sumatra (2020–2026), statistik korban, tren tahunan, serta perbandingan algoritma "
+                "**Decision Tree, Random Forest, dan Naive Bayes**. Silakan ajukan pertanyaan Anda!"
             ),
             "mode": "System",
         }
     ]
 
-# Suggested Questions
-st.markdown("**Pertanyaan yang Sering Diajukan:**")
+# Quick Prompt Pills
+st.markdown("**Pertanyaan Cepat:**")
 suggestions = [
     "Apa bencana paling dominan di Sumatra?",
     "Bagaimana tren bencana tahun 2024?",
@@ -67,9 +84,20 @@ st.markdown("---")
 for msg in st.session_state["chat_history"]:
     if msg["role"] == "user":
         safe_txt = html.escape(msg["content"]).replace("\n", "<br>")
-        st.markdown(f'<div class="chat-bubble-user">{safe_txt}</div>', unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="chat-row-user"><div class="chat-bubble-user">{safe_txt}</div></div>',
+            unsafe_allow_html=True,
+        )
     else:
-        st.markdown(f'<div class="chat-bubble-ai">{msg["content"]}</div>', unsafe_allow_html=True)
+        st.markdown(
+            f"""
+            <div class="chat-row-ai">
+                <div class="chat-avatar-ai">AI</div>
+                <div class="chat-bubble-ai">{msg["content"]}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         if msg.get("mode") and msg["mode"] != "System":
             st.caption(f"Sumber jawaban: {msg['mode']}")
 
@@ -79,7 +107,7 @@ with st.form(key="chat_form", clear_on_submit=True):
     with in_col:
         user_input = st.text_input(
             "Tulis pertanyaan Anda",
-            placeholder="Contoh: Berapa total kejadian bencana dan korban meninggal di Sumatra?",
+            placeholder="Ketik pertanyaan seputar data & mitigasi bencana Sumatra...",
             label_visibility="collapsed",
         )
     with btn_col:
