@@ -72,10 +72,9 @@ prov_stats = aggregate_province_stats(map_df)
 folium_map, map_mode = build_sumatra_folium_map(prov_stats, basemap=sel_basemap)
 
 if map_mode == "centroid":
-    st.info(
-        "**Catatan Data Geografis:** Dataset utama tidak memiliki kolom koordinat *latitude* dan *longitude*. "
-        "Titik pada peta merepresentasikan **centroid administratif tingkat provinsi** (bukan lokasi kejadian tepat). "
-        "Anda dapat meletakkan file batas provinsi `.geojson` di folder `geo_data/` untuk mengaktifkan mode *choropleth*."
+    st.caption(
+        "Catatan Spasial: Titik radar merepresentasikan centroid administratif tingkat provinsi "
+        "(dataset tidak memiliki kolom koordinat latitude/longitude kejadian)."
     )
 else:
     st.success("Menampilkan peta **Choropleth** berdasarkan batas administratif provinsi dari `geo_data/`.")
