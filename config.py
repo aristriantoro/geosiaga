@@ -32,7 +32,7 @@ GROUP_MEMBERS = [
     ("Aris Triantoro", "24311067"),
     ("Bunga Citra Lestari", "24311069"),
     ("Ririn Haryanti", "24311134"),
-    ("Dhara Piolita", "2431109"),
+    ("Dhara Piolita", "24311096"),
 ]
 
 HERO_BG_URL = "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=90"
