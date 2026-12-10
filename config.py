@@ -28,7 +28,7 @@ RESEARCH_TITLE = (
 
 COURSE_NAME = "VISUALISASI DATA SI 24 DX"
 GROUP_MEMBERS = [
-    ("Ahmad Sulta Wira Negara", "24311063"),
+    ("Ahmad Sultan Wira Negara", "24311063"),
     ("Aris Triantoro", "24311067"),
     ("Bunga Citra Lestari", "24311069"),
     ("Ririn Haryanti", "24311134"),
