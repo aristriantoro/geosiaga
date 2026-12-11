@@ -169,18 +169,56 @@ def render_page_header(
     st.html(html_block)
 
 
+def render_category_filter_pills(key: str, categories: list[str]) -> list[str]:
+    """
+    Render a rounded pill bar with disaster category icons (matching reference UI).
+
+    Returns a list of selected disaster names (empty list means 'Semua Bencana').
+    """
+    all_label = "Semua Bencana"
+    display_map = {
+        cat: f"{config.DISASTER_ICONS.get(cat, '📍')} {cat}"
+        for cat in categories
+    }
+    options = [all_label] + list(display_map.keys())
+
+    def _fmt(opt: str) -> str:
+        return all_label if opt == all_label else display_map.get(opt, opt)
+
+    st.markdown(
+        '<div style="font-size:0.74rem;font-weight:800;letter-spacing:0.05em;color:#475569;margin-bottom:0.15rem;">'
+        "🏷️ FILTER KATEGORI BENCANA:"
+        "</div>",
+        unsafe_allow_html=True,
+    )
+    selected = st.pills(
+        "Filter Kategori Bencana",
+        options=options,
+        default=all_label,
+        selection_mode="single",
+        format_func=_fmt,
+        key=key,
+        label_visibility="collapsed",
+    )
+    if not selected or selected == all_label:
+        return []
+    return [selected]
+
+
 def render_kpi_card(
     label: str,
     value: str,
     sub: str = "",
     accent: str = "blue",
+    icon: str = "",
 ) -> None:
     """Render a styled KPI card inside the current column."""
     sub_html = f'<div class="kpi-sub">{sub}</div>' if sub else ""
+    icon_prefix = f"{icon} " if icon else ""
     st.html(
         f"""
         <div class="kpi-card kpi-accent-{accent}">
-            <div class="kpi-label">{label}</div>
+            <div class="kpi-label">{icon_prefix}{label}</div>
             <div class="kpi-value">{value}</div>
             {sub_html}
         </div>

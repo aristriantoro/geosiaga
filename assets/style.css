@@ -547,6 +547,36 @@ iframe[title*="echarts"] {
     line-height: 1.6;
 }
 
+/* ==================== FILTER KATEGORI PILLS ==================== */
+[data-testid="stPills"] button,
+[data-baseweb="tag-group"] button {
+    border-radius: 999px !important;
+    background-color: #EEF2FF !important;
+    border: 1px solid #DBEAFE !important;
+    color: #0F172A !important;
+    font-weight: 700 !important;
+    font-size: 0.78rem !important;
+    padding: 0.35rem 0.9rem !important;
+    transition: all 0.15s ease !important;
+}
+
+[data-testid="stPills"] button:hover {
+    background-color: #DBEAFE !important;
+    border-color: #93C5FD !important;
+}
+
+[data-testid="stPills"] button[aria-pressed="true"],
+[data-testid="stPills"] button[kind="pillsActive"] {
+    background-color: #0284C7 !important;
+    border-color: #0284C7 !important;
+    color: #FFFFFF !important;
+}
+
+[data-testid="stPills"] button[aria-pressed="true"] *,
+[data-testid="stPills"] button[kind="pillsActive"] * {
+    color: #FFFFFF !important;
+}
+
 /* ==================== BUTTONS & TABS ==================== */
 .stButton > button,
 .stFormSubmitButton > button,

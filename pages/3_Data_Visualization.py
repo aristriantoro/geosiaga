@@ -4,7 +4,7 @@ import streamlit as st
 
 import config
 from utils.data_loader import get_dataset, get_period_string
-from utils.helpers import format_int, render_page_header
+from utils.helpers import format_int, render_category_filter_pills, render_page_header
 from utils.visualization import (
     chart_disaster_type_donut,
     chart_disaster_type_hbar,
@@ -54,6 +54,8 @@ with st.expander("Filter Visualisasi", expanded=True):
             placeholder="Semua jenis bencana",
         )
 
+pill_types = render_category_filter_pills("vis_cat_pills", sorted(df[config.TARGET_COL].unique().tolist()))
+
 vis_df = df.copy()
 if vis_years:
     vis_df = vis_df[vis_df["Tahun"].isin(vis_years)]
@@ -61,6 +63,8 @@ if vis_provs:
     vis_df = vis_df[vis_df["Provinsi"].isin(vis_provs)]
 if vis_types:
     vis_df = vis_df[vis_df[config.TARGET_COL].isin(vis_types)]
+if pill_types:
+    vis_df = vis_df[vis_df[config.TARGET_COL].isin(pill_types)]
 
 if vis_df.empty:
     st.warning("Data kosong untuk filter yang dipilih. Silakan perluas pilihan filter.")

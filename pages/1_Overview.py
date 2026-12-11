@@ -5,7 +5,7 @@ import streamlit as st
 import config
 from utils.data_loader import get_dataset, get_period_string
 from utils.eda import compute_kpis, generate_disaster_insights
-from utils.helpers import format_int, render_kpi_card, render_page_header
+from utils.helpers import format_int, render_category_filter_pills, render_kpi_card, render_page_header
 from utils.visualization import (
     chart_disaster_type_donut,
     chart_disaster_type_hbar,
@@ -107,6 +107,9 @@ with st.expander("Filter Global Dashboard Sumatra", expanded=True):
         st.session_state["ov_types"] = []
         st.rerun()
 
+# Category Filter Pills (with icons)
+pill_types = render_category_filter_pills("ov_cat_pills", sorted(df[config.TARGET_COL].unique().tolist()))
+
 # Apply filters (empty selection = all)
 filtered_df = df.copy()
 if sel_years:
@@ -117,6 +120,8 @@ if sel_kabs:
     filtered_df = filtered_df[filtered_df["Kabupaten"].isin(sel_kabs)]
 if sel_types:
     filtered_df = filtered_df[filtered_df[config.TARGET_COL].isin(sel_types)]
+if pill_types:
+    filtered_df = filtered_df[filtered_df[config.TARGET_COL].isin(pill_types)]
 
 if filtered_df.empty:
     st.warning(
@@ -125,21 +130,21 @@ if filtered_df.empty:
     )
     st.stop()
 
-# 6 KPI Cards matching reference accents
+# 6 KPI Cards matching reference accents + icons
 kpis = compute_kpis(filtered_df)
 k1, k2, k3, k4, k5, k6 = st.columns(6)
 with k1:
-    render_kpi_card("Total Kejadian", format_int(kpis["total_events"]), "Kejadian tercatat", "navy")
+    render_kpi_card("Total Kejadian", format_int(kpis["total_events"]), "Kejadian tercatat", "navy", icon="📊")
 with k2:
-    render_kpi_card("Jenis Bencana", format_int(kpis["total_types"]), "Kategori aktif", "blue")
+    render_kpi_card("Jenis Bencana", format_int(kpis["total_types"]), "Kategori aktif", "blue", icon="🗂️")
 with k3:
-    render_kpi_card("Total Provinsi", format_int(kpis["total_provinces"]), "Wilayah Sumatra", "indigo")
+    render_kpi_card("Total Provinsi", format_int(kpis["total_provinces"]), "Wilayah Sumatra", "indigo", icon="🗺️")
 with k4:
-    render_kpi_card("Korban Meninggal", format_int(kpis["total_deaths"]), "Jiwa", "red")
+    render_kpi_card("Korban Meninggal", format_int(kpis["total_deaths"]), "Jiwa", "red", icon="🕯️")
 with k5:
-    render_kpi_card("Korban Hilang", format_int(kpis["total_missing"]), "Jiwa", "orange")
+    render_kpi_card("Korban Hilang", format_int(kpis["total_missing"]), "Jiwa", "orange", icon="🔍")
 with k6:
-    render_kpi_card("Menderita / Mengungsi", format_int(kpis["total_displaced"]), "Jiwa terdampak", "green")
+    render_kpi_card("Menderita / Mengungsi", format_int(kpis["total_displaced"]), "Jiwa terdampak", "green", icon="🏘️")
 
 st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
 

@@ -10,7 +10,7 @@ from utils.geospatial import (
     build_sumatra_folium_map,
     plot_province_ranking_fallback,
 )
-from utils.helpers import format_int, render_page_header
+from utils.helpers import format_int, render_category_filter_pills, render_page_header
 
 df = get_dataset()
 period_str = get_period_string(df)
@@ -56,6 +56,8 @@ with st.expander("Filter Peta & Lapisan Geografis", expanded=True):
             index=0,
         )
 
+pill_types = render_category_filter_pills("map_cat_pills", sorted(df[config.TARGET_COL].unique().tolist()))
+
 map_df = df.copy()
 if map_years:
     map_df = map_df[map_df["Tahun"].isin(map_years)]
@@ -63,6 +65,8 @@ if map_provs:
     map_df = map_df[map_df["Provinsi"].isin(map_provs)]
 if map_types:
     map_df = map_df[map_df[config.TARGET_COL].isin(map_types)]
+if pill_types:
+    map_df = map_df[map_df[config.TARGET_COL].isin(pill_types)]
 
 if map_df.empty:
     st.warning("Tidak ada data kejadian untuk kombinasi filter peta saat ini.")

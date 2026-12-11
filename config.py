@@ -160,3 +160,14 @@ MONTH_NAMES_ID = {
     11: "November",
     12: "Desember",
 }
+
+DISASTER_ICONS = {
+    "Banjir": "🌊",
+    "Kebakaran hutan dan lahan": "🔥",
+    "Cuaca ekstrem": "⛈️",
+    "Longsor": "⛰️",
+    "Gelombang pasang / Abrasi": "🌊",
+    "Gempabumi": "🌋",
+    "Kekeringan": "☀️",
+    "Erupsi gunung api": "🌋",
+}
