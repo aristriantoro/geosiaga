@@ -661,6 +661,301 @@ button[kind="primaryFormSubmit"]:hover,
     }
 }
 
+/* ==================== FLOATING AI CHATBOT WIDGET ==================== */
+@keyframes floatPulse {
+    0%, 100% { box-shadow: 0 10px 26px rgba(11, 26, 51, 0.35), 0 0 0 0 rgba(245, 158, 11, 0.5); }
+    50% { box-shadow: 0 12px 30px rgba(11, 26, 51, 0.45), 0 0 0 8px rgba(245, 158, 11, 0); }
+}
+
+@keyframes chatPopIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.st-key-floating_chat_launcher {
+    position: fixed !important;
+    bottom: 24px !important;
+    right: 24px !important;
+    z-index: 99999 !important;
+    width: 62px !important;
+}
+
+.st-key-floating_chat_launcher button {
+    width: 62px !important;
+    height: 62px !important;
+    border-radius: 9999px !important;
+    background: linear-gradient(135deg, #0B1A33 0%, #102A56 100%) !important;
+    border: 2.5px solid #F59E0B !important;
+    color: #FFFFFF !important;
+    font-size: 1.55rem !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    animation: floatPulse 2.6s infinite;
+    transition: transform 0.2s ease, background 0.2s ease !important;
+}
+
+.st-key-floating_chat_launcher button:hover {
+    transform: translateY(-3px) scale(1.06) !important;
+    background: linear-gradient(135deg, #102A56 0%, #2563EB 100%) !important;
+}
+
+.st-key-floating_chat_launcher button *,
+.st-key-floating_chat_launcher button p {
+    color: #FFFFFF !important;
+    font-size: 1.5rem !important;
+    margin: 0 !important;
+}
+
+/* Tooltip on hover */
+.st-key-floating_chat_launcher:hover::before {
+    content: "Tanya GeoSiaga AI";
+    position: absolute;
+    right: 72px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #0B1A33;
+    color: #FFFFFF;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.38rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid #F59E0B;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(6, 15, 30, 0.3);
+    pointer-events: none;
+}
+
+.st-key-floating_chat_minimized {
+    position: fixed !important;
+    bottom: 98px !important;
+    right: 24px !important;
+    z-index: 99998 !important;
+    width: 280px !important;
+    background: #0B1A33 !important;
+    border: 1.5px solid #F59E0B !important;
+    border-radius: 14px !important;
+    padding: 0.45rem 0.65rem !important;
+    box-shadow: 0 14px 32px rgba(6, 15, 30, 0.35) !important;
+    animation: chatPopIn 0.2s ease-out;
+}
+
+.st-key-floating_chat_minimized button {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: none !important;
+    color: #FFFFFF !important;
+    padding: 0.15rem 0.4rem !important;
+    min-height: 28px !important;
+}
+
+.st-key-floating_chat_popup {
+    position: fixed !important;
+    bottom: 98px !important;
+    right: 24px !important;
+    z-index: 99998 !important;
+    width: 400px !important;
+    max-width: calc(100vw - 32px) !important;
+    max-height: 560px !important;
+    background: #F8FAFC !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 24px 52px -12px rgba(6, 15, 30, 0.42) !important;
+    overflow: hidden !important;
+    padding: 0 0 0.65rem 0 !important;
+    animation: chatPopIn 0.22s ease-out;
+}
+
+.st-key-floating_chat_header {
+    background: linear-gradient(135deg, #0B1A33 0%, #102A56 100%) !important;
+    padding: 0.65rem 0.85rem !important;
+    border-bottom: 2px solid #F59E0B !important;
+}
+
+.st-key-floating_chat_header button {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: #FFFFFF !important;
+    border-radius: 8px !important;
+    min-height: 30px !important;
+    padding: 0.15rem 0.45rem !important;
+}
+
+.st-key-floating_chat_header button:hover {
+    background: rgba(245, 158, 11, 0.85) !important;
+    color: #060F1E !important;
+}
+
+.fchat-header-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.fchat-header-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #F59E0B;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.fchat-header-title {
+    color: #FFFFFF !important;
+    font-weight: 800;
+    font-size: 0.92rem;
+    line-height: 1.2;
+}
+
+.fchat-header-status {
+    color: #CBD5E1 !important;
+    font-size: 0.7rem;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.fchat-online-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #10B981;
+    display: inline-block;
+}
+
+.st-key-floating_chat_messages {
+    background: #F8FAFC !important;
+    padding: 0.35rem 0.65rem !important;
+}
+
+.fchat-row-user {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0.35rem 0;
+}
+
+.fchat-bubble-user {
+    background: #0B1A33;
+    color: #FFFFFF !important;
+    padding: 0.55rem 0.85rem;
+    border-radius: 14px 14px 4px 14px;
+    max-width: 82%;
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+.fchat-row-ai {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin: 0.35rem 0;
+}
+
+.fchat-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: #0B1A33;
+    color: #F59E0B !important;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 0.66rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.fchat-bubble-ai {
+    background: #FFFFFF;
+    color: #0F172A !important;
+    border: 1px solid #E2E8F0;
+    padding: 0.6rem 0.85rem;
+    border-radius: 4px 14px 14px 14px;
+    max-width: 86%;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+/* Quick question pills & input inside popup */
+.st-key-floating_chat_popup [data-testid="stButton"] button {
+    font-size: 0.72rem !important;
+    padding: 0.25rem 0.5rem !important;
+    min-height: 28px !important;
+    border-radius: 999px !important;
+    background: #FFFFFF !important;
+    border: 1px solid #CBD5E1 !important;
+    color: #0F172A !important;
+}
+
+.st-key-floating_chat_popup [data-testid="stButton"] button:hover {
+    background: #EFF6FF !important;
+    border-color: #2563EB !important;
+}
+
+/* Restore header minimize/close button colors */
+.st-key-floating_chat_header [data-testid="stButton"] button {
+    background: rgba(255, 255, 255, 0.14) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    color: #FFFFFF !important;
+    border-radius: 8px !important;
+}
+
+.st-key-floating_chat_header [data-testid="stButton"] button * {
+    color: #FFFFFF !important;
+}
+
+/* Orange Send button inside popup form */
+.st-key-floating_chat_popup [data-testid="stFormSubmitButton"] button {
+    background-color: #F59E0B !important;
+    border-color: #F59E0B !important;
+    color: #060F1E !important;
+    font-weight: 800 !important;
+    border-radius: 10px !important;
+}
+
+.st-key-floating_chat_popup [data-testid="stFormSubmitButton"] button * {
+    color: #060F1E !important;
+}
+
+.st-key-floating_chat_popup [data-testid="stFormSubmitButton"] button:hover {
+    background-color: #D97706 !important;
+    border-color: #D97706 !important;
+}
+
+.st-key-floating_chat_popup [data-testid="stForm"] {
+    padding: 0 0.65rem !important;
+    border: none !important;
+}
+
+@media (max-width: 1024px) {
+    .st-key-floating_chat_popup {
+        width: 365px !important;
+    }
+}
+
+@media (max-width: 640px) {
+    .st-key-floating_chat_launcher {
+        bottom: 16px !important;
+        right: 16px !important;
+    }
+    .st-key-floating_chat_popup {
+        top: 12px !important;
+        left: 10px !important;
+        right: 10px !important;
+        bottom: 88px !important;
+        width: auto !important;
+        max-width: none !important;
+        max-height: none !important;
+    }
+}
+
 /* Hide default Streamlit footer & menu clutter */
 #MainMenu {visibility: hidden;}
 footer {visibility: hidden;}

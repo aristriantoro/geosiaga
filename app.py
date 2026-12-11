@@ -5,6 +5,7 @@ import streamlit as st
 
 import config
 from utils.data_loader import get_dataset, get_period_string
+from utils.floating_chat import render_floating_chatbot
 from utils.helpers import inject_custom_css, render_footer
 
 st.set_page_config(
@@ -29,10 +30,10 @@ pages = [
     st.Page("pages/4_Machine_Learning.py", title="Machine Learning", icon=":material/model_training:"),
     st.Page("pages/5_Prediction.py", title="Live Prediction", icon=":material/online_prediction:"),
     st.Page("pages/6_Geospatial_Map.py", title="Peta Bencana", icon=":material/map:"),
-    st.Page("pages/7_AI_Chatbot.py", title="AI Chatbot", icon=":material/smart_toy:"),
     st.Page("pages/8_About.py", title="About", icon=":material/info:"),
 ]
 
 pg = st.navigation(pages, position="top")
 pg.run()
 render_footer(period_str)
+render_floating_chatbot(df)
